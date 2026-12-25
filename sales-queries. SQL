@@ -1,0 +1,47 @@
+-- E-Commerce Sales & Customer Analysis Queries
+
+-- 1. Create Orders Table
+CREATE TABLE orders (
+    order_id INT PRIMARY KEY,
+    customer_name VARCHAR(100),
+    city VARCHAR(50),
+    product_category VARCHAR(50),
+    order_amount DECIMAL(10, 2),
+    order_date DATE
+);
+
+-- 2. Insert Sample Records
+INSERT INTO orders (order_id, customer_name, city, product_category, order_amount, order_date) VALUES
+(1001, 'Ananya Rao', 'Hyderabad', 'Electronics', 45000.00, '2026-01-10'),
+(1002, 'Karthik Reddy', 'Bengaluru', 'Fashion', 3200.00, '2026-01-12'),
+(1003, 'Sneha Sharma', 'Hyderabad', 'Home Decor', 5800.00, '2026-01-15'),
+(1004, 'Rahul Verma', 'Chennai', 'Electronics', 28000.00, '2026-01-18'),
+(1005, 'Ananya Rao', 'Hyderabad', 'Fashion', 4100.00, '2026-01-20'),
+(1006, 'Vikram Nair', 'Bengaluru', 'Electronics', 52000.00, '2026-01-22');
+
+-- 3. Total Revenue & Order Count by City
+SELECT 
+    city,
+    COUNT(order_id) AS total_orders,
+    SUM(order_amount) AS total_revenue
+FROM orders
+GROUP BY city
+ORDER BY total_revenue DESC;
+
+-- 4. Rank Orders Within Each Category Using Window Function
+SELECT 
+    order_id,
+    customer_name,
+    product_category,
+    order_amount,
+    DENSE_RANK() OVER (PARTITION BY product_category ORDER BY order_amount DESC) AS category_rank
+FROM orders;
+
+-- 5. Identify Repeat Customers
+SELECT 
+    customer_name,
+    COUNT(order_id) AS purchase_count,
+    SUM(order_amount) AS total_spent
+FROM orders
+GROUP BY customer_name
+HAVING COUNT(order_id) > 1;
